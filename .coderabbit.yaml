@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  pre_merge_checks:
+    custom_checks:
+      - name: No credentials or tokens in the repository
+        mode: error
+        instructions: >-
+          Fail when the pull request adds an Apple Music developer token,
+          Music-User-Token, .p8 key, Discord token or any other secret. The
+          Discord application ID and public identifiers are fine.
+      - name: UI strings go through i18n
+        mode: warning
+        instructions: >-
+          Warn when a new user-visible string in src/ui/ is not wrapped in
+          crate::i18n::t(...) or crate::i18n::dynamic(...), or when a new
+          t(...) key has no entry in the table in src/i18n.rs.
+      - name: Review evidence stays out of the repository
+        mode: error
+        instructions: >-
+          Fail when the pull request adds screenshots or recordings made only
+          to show reviewers the change. Those belong in the pull request
+          description. Media the project itself uses is fine.

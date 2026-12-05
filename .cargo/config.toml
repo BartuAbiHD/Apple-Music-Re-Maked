@@ -1,0 +1,4 @@
+# The Windows download is standalone. Keep the MSVC runtime inside the executable
+# so the portable zip runs on a clean machine without the Visual C++ redistributable.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

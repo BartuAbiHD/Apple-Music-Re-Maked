@@ -1,0 +1,7 @@
+* text=auto
+# Skins and icons are binary archives/images; never touch their line endings.
+assets/skins/** binary
+assets/icons/*.svg -text
+assets/fonts/** binary
+*.ico binary
+*.wsz binary

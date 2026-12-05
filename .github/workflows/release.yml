@@ -1,0 +1,42 @@
+# Publishes a release when a version tag is pushed (git tag v0.2.0 && git push --tags).
+# Needs the repository secret UPDATE_SIGNING_KEY: the PEM text of the Ed25519 private
+# key whose public half is in assets/update-public-key.hex.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check the tag matches Cargo.toml
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"(.+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "tag ${{ github.ref_name }} does not match Cargo.toml version $v" }
+      - name: Release notes exist
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "packaging/release-notes/${{ github.ref_name }}.md")) { throw 'Add packaging/release-notes/${{ github.ref_name }}.md first' }
+      - name: Write the signing key
+        shell: pwsh
+        env:
+          KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if (-not $env:KEY) { throw 'UPDATE_SIGNING_KEY is not set' }
+          Set-Content -Path "$env:RUNNER_TEMP\signing.pem" -Value $env:KEY -NoNewline
+      - name: Build, package and sign
+        shell: pwsh
+        run: .\packaging\windows\build-windows.ps1 -SigningKey "$env:RUNNER_TEMP\signing.pem"
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/checksums.txt
+            dist/checksums.txt.sig
+          body_path: packaging/release-notes/${{ github.ref_name }}.md
