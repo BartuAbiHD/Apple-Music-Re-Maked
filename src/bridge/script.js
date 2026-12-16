@@ -108,7 +108,7 @@
         try {
           window.MusicKit.configure({
             developerToken: pendingConfig.developer_token,
-            app: { name: "Apple Music Re-Maked", build: "0.1.0" },
+            app: { name: "Apple Music Re-Maked", build: "0.1.1" },
           });
           return window.MusicKit.getInstance();
         } catch (e) {
