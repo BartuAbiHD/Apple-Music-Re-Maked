@@ -13,6 +13,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/) ilkelerine, sürümleme [
 
 ### Değişti
 - `Cargo.toml` ve README lisans bilgisi `LICENSE` ile uyumlu olarak AGPL-3.0 yapıldı.
+- Güncelleme imza anahtarı değişti. 0.1.0 kurulu olanlar 0.1.1'i bir kez elle indirmelidir.
 
 ## [0.1.0]
 
