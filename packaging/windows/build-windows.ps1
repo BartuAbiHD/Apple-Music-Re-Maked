@@ -1,4 +1,4 @@
-# Builds the release zip the in-app updater understands, plus checksums.txt and
+# Builds the release zip and setup program the in-app updater understands, plus checksums.txt and
 # (when a signing key is given) checksums.txt.sig.
 #
 # Usage (from the repository root):
@@ -30,10 +30,25 @@ $zip = Join-Path $dist "$stem.zip"
 Remove-Item $zip -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path $stage -DestinationPath $zip
 
-$hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-$checksums = Join-Path $dist 'checksums.txt'
-[IO.File]::WriteAllText($checksums, "$hash  $stem.zip`n")
 Write-Host "Created $zip"
+
+# Setup program (Inno Setup 6).
+$iscc = @(
+    (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if (-not $iscc) { throw 'Inno Setup 6 is required (winget install JRSoftware.InnoSetup)' }
+& $iscc /Qp "/DAppVersion=$version" "/DSourceDir=$stage" packaging\windows\installer.iss
+if ($LASTEXITCODE -ne 0) { throw 'setup program build failed' }
+$setup = Join-Path $dist "$stem-setup.exe"
+Write-Host "Created $setup"
+
+$lines = foreach ($file in $zip, $setup) {
+    "$((Get-FileHash $file -Algorithm SHA256).Hash.ToLower())  $(Split-Path $file -Leaf)`n"
+}
+$checksums = Join-Path $dist 'checksums.txt'
+[IO.File]::WriteAllText($checksums, -join $lines)
 
 if ($SigningKey) {
     # Raw Ed25519 signature over the exact bytes of checksums.txt.

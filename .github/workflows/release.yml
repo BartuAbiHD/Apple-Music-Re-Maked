@@ -29,6 +29,10 @@ jobs:
         run: |
           if (-not $env:KEY) { throw 'UPDATE_SIGNING_KEY is not set' }
           Set-Content -Path "$env:RUNNER_TEMP\signing.pem" -Value $env:KEY -NoNewline
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
       - name: Build, package and sign
         shell: pwsh
         run: .\packaging\windows\build-windows.ps1 -SigningKey "$env:RUNNER_TEMP\signing.pem"
@@ -37,6 +41,7 @@ jobs:
         with:
           files: |
             dist/*.zip
+            dist/*-setup.exe
             dist/checksums.txt
             dist/checksums.txt.sig
           body_path: packaging/release-notes/${{ github.ref_name }}.md

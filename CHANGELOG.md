@@ -8,6 +8,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/) ilkelerine, sürümleme [
 
 ### Eklendi
 - Sürüm derlemesi için `build.bat`.
+- Windows kurulum dosyası (`-setup.exe`); kurulu kopya yeni sürümü sessiz kurulumla yükler.
 - Sistem tepsisi menüsüne "Yeniden Başlat".
 - Winamp mini oynatıcıda KBPS ve KHZ değerleri (akışta seçilen kalite ve 44 kHz, yerel dosyada dosyanın kendi değerleri).
 

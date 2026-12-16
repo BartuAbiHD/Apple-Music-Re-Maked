@@ -13,10 +13,13 @@ Uygulama kendini GitHub sürümlerinden günceller (fastframe-update, Spotifast'
 | Dosya | İçerik |
 |---|---|
 | `apple-music-re-maked-v<sürüm>-x86_64-pc-windows-msvc.zip` | İçinde aynı adlı bir klasör: `apple-music-re-maked.exe`, `apple-music-re-maked-portable.txt`, `README.md`, `LICENSE`, `docs\` |
-| `checksums.txt` | `sha256sum` biçimi: `<64 hane>  <dosya adı>` |
+| `apple-music-re-maked-v<sürüm>-x86_64-pc-windows-msvc-setup.exe` | Kullanıcı bazlı kurulum dosyası (`packaging/windows/installer.iss`); exe'nin yanına `apple-music-re-maked-installer.txt` bırakır |
+| `checksums.txt` | `sha256sum` biçimi: `<64 hane>  <dosya adı>`, zip ve setup için birer satır |
 | `checksums.txt.sig` | `checksums.txt` baytlarının ham 64 baytlık Ed25519 imzası |
 
 `apple-music-re-maked-portable.txt` (içeriği `apple-music-re-maked-portable-v1`) exe'nin yanında durmalıdır; yoksa kopya kendini güncellemez, yalnızca yeni sürümü haber verir.
+
+Kurulum dosyasıyla kurulan kopya (`apple-music-re-maked-installer.txt`) ise yeni sürümün `-setup.exe` dosyasını indirip `/VERYSILENT` ile bulunduğu klasöre kurar. Paketi oluşturmak için Inno Setup 6 gerekir (`winget install JRSoftware.InnoSetup`).
 
 ```powershell
 .\packaging\windows\build-windows.ps1 -SigningKey "$HOME\.apple-music-re-maked-update-signing-key.pem"
