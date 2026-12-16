@@ -709,6 +709,7 @@ fn parse_catalog_song(v: &Value) -> Option<Track> {
             catalog_id: id,
             preview_url,
         },
+        audio_format: None,
     })
 }
 
@@ -760,6 +761,7 @@ fn parse_library_song(v: &Value) -> Option<Track> {
             catalog_id,
             preview_url: None,
         },
+        audio_format: None,
     })
 }
 

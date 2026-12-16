@@ -28,6 +28,13 @@ pub enum StreamBitrate {
 }
 
 impl StreamBitrate {
+    pub fn kbps(self) -> u32 {
+        match self {
+            Self::Standard => 64,
+            Self::High => 256,
+        }
+    }
+
     pub fn as_musickit_str(self) -> &'static str {
         match self {
             Self::Standard => "STANDARD",

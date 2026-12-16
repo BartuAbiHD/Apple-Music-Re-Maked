@@ -8,6 +8,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/) ilkelerine, sürümleme [
 
 ### Eklendi
 - Sürüm derlemesi için `build.bat`.
+- Sistem tepsisi menüsüne "Yeniden Başlat".
+- Winamp mini oynatıcıda KBPS ve KHZ değerleri (akışta seçilen kalite ve 44 kHz, yerel dosyada dosyanın kendi değerleri).
 
 ### Değişti
 - `Cargo.toml` ve README lisans bilgisi `LICENSE` ile uyumlu olarak AGPL-3.0 yapıldı.

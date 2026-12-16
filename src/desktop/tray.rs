@@ -8,6 +8,7 @@ pub enum TrayAction {
     PlayPause,
     Next,
     Previous,
+    Restart,
     Quit,
 }
 
@@ -17,8 +18,9 @@ pub struct DesktopTray {
     id_play_pause: MenuId,
     id_next: MenuId,
     id_prev: MenuId,
+    id_restart: MenuId,
     id_quit: MenuId,
-    items: [MenuItem; 5],
+    items: [MenuItem; 6],
 }
 
 impl DesktopTray {
@@ -28,12 +30,14 @@ impl DesktopTray {
         let play_pause = MenuItem::new(crate::i18n::t("Play / Pause"), true, None);
         let next = MenuItem::new(crate::i18n::t("Next Track"), true, None);
         let prev = MenuItem::new(crate::i18n::t("Previous Track"), true, None);
+        let restart = MenuItem::new(crate::i18n::t("Restart"), true, None);
         let quit = MenuItem::new(crate::i18n::t("Quit"), true, None);
 
         let id_show = show.id().clone();
         let id_play_pause = play_pause.id().clone();
         let id_next = next.id().clone();
         let id_prev = prev.id().clone();
+        let id_restart = restart.id().clone();
         let id_quit = quit.id().clone();
 
         let _ = menu.append(&show);
@@ -42,6 +46,7 @@ impl DesktopTray {
         let _ = menu.append(&next);
         let _ = menu.append(&prev);
         let _ = menu.append(&PredefinedMenuItem::separator());
+        let _ = menu.append(&restart);
         let _ = menu.append(&quit);
 
         let tray = make_crimson_icon().and_then(|icon| {
@@ -59,15 +64,16 @@ impl DesktopTray {
             id_play_pause,
             id_next,
             id_prev,
+            id_restart,
             id_quit,
-            items: [show, play_pause, next, prev, quit],
+            items: [show, play_pause, next, prev, restart, quit],
         }
     }
 
     /// Re-applies the menu texts after the interface language changed.
     pub fn relabel(&self) {
         use crate::i18n::t;
-        let labels = [t("Show Window"), t("Play / Pause"), t("Next Track"), t("Previous Track"), t("Quit")];
+        let labels = [t("Show Window"), t("Play / Pause"), t("Next Track"), t("Previous Track"), t("Restart"), t("Quit")];
         for (item, label) in self.items.iter().zip(labels) {
             item.set_text(label);
         }
@@ -84,6 +90,8 @@ impl DesktopTray {
                 actions.push(TrayAction::Next);
             } else if ev.id == self.id_prev {
                 actions.push(TrayAction::Previous);
+            } else if ev.id == self.id_restart {
+                actions.push(TrayAction::Restart);
             } else if ev.id == self.id_quit {
                 actions.push(TrayAction::Quit);
             }

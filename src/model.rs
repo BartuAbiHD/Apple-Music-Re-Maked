@@ -37,6 +37,9 @@ pub struct Track {
     pub dolby_atmos: bool,
     pub is_favorite: bool,
     pub source: TrackSource,
+    /// Bitrate (kbps) and sample rate (Hz) read from a local file's header.
+    #[serde(default)]
+    pub audio_format: Option<(u32, u32)>,
 }
 
 impl Track {

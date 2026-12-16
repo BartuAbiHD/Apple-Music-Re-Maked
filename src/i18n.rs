@@ -170,6 +170,7 @@ const TABLE: &[(&str, &str)] = &[
     ("Show Window", "Pencereyi Göster"),
     ("Next Track", "Sonraki Parça"),
     ("Previous Track", "Önceki Parça"),
+    ("Restart", "Yeniden Başlat"),
     ("Quit", "Çıkış"),
 ];
 

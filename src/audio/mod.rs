@@ -477,6 +477,7 @@ impl PlayerCoordinator {
                         catalog_id: id.clone(),
                         preview_url: None,
                     },
+                    audio_format: None,
                 });
             }
             BridgeToHost::Ended => {

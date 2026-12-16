@@ -92,6 +92,8 @@ pub struct AppleMusicApp {
     update_banner_shown: bool,
     cache_bytes: u64,
     quitting: bool,
+    /// Start a fresh instance once this one has shut down (tray "Restart").
+    restart_on_exit: bool,
 }
 
 impl AppleMusicApp {
@@ -167,6 +169,7 @@ impl AppleMusicApp {
             update_banner_shown: false,
             cache_bytes,
             quitting: false,
+            restart_on_exit: false,
         };
 
         // The update helper restored the previous version: say so.
@@ -1251,7 +1254,8 @@ impl AppleMusicApp {
                 TrayAction::PlayPause => actions.push(UiAction::TogglePlayPause),
                 TrayAction::Next => actions.push(UiAction::NextTrack),
                 TrayAction::Previous => actions.push(UiAction::PreviousTrack),
-                TrayAction::Quit => {
+                action @ (TrayAction::Restart | TrayAction::Quit) => {
+                    self.restart_on_exit = action == TrayAction::Restart;
                     self.quitting = true;
                     if let Some(b) = self.bridge.take() {
                         b.shutdown();
@@ -1307,7 +1311,8 @@ impl eframe::App for AppleMusicApp {
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE.fill(egui::Color32::BLACK))
                 .show(ui, |ui| {
-                    crate::ui::winamp::show(ui, &mut self.winamp, &snap, scale, &mut actions);
+                    let kbps = self.settings.stream_bitrate.kbps();
+                    crate::ui::winamp::show(ui, &mut self.winamp, &snap, scale, kbps, &mut actions);
                 });
         } else {
             // Left sidebar
@@ -1538,6 +1543,11 @@ impl eframe::App for AppleMusicApp {
         let _ = self.settings.save(&self.dirs);
         if let Some(b) = self.bridge.take() {
             b.shutdown();
+        }
+        if self.restart_on_exit
+            && let Err(e) = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).spawn())
+        {
+            log::error!("restart failed: {e}");
         }
     }
 }

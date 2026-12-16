@@ -68,9 +68,12 @@ fn read_local_track(path: &Path, artwork_cache_dir: &Path) -> Option<Track> {
     let mut disc_number = None;
     let mut duration_ms = 0u64;
     let mut artwork_url = None;
+    let mut audio_format = None;
 
     if let Ok(tagged) = Probe::open(path).and_then(|p| p.read()) {
-        duration_ms = tagged.properties().duration().as_millis() as u64;
+        let props = tagged.properties();
+        duration_ms = props.duration().as_millis() as u64;
+        audio_format = props.audio_bitrate().or(props.overall_bitrate()).zip(props.sample_rate());
         if let Some(tag) = tagged.primary_tag().or_else(|| tagged.first_tag()) {
             if let Some(t) = tag.title()
                 && !t.trim().is_empty()
@@ -128,5 +131,6 @@ fn read_local_track(path: &Path, artwork_cache_dir: &Path) -> Option<Track> {
         source: TrackSource::LocalFile {
             path: path.to_path_buf(),
         },
+        audio_format,
     })
 }

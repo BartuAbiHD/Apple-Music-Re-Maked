@@ -113,11 +113,21 @@ impl Canvas<'_> {
     }
 }
 
+/// Three cells, right aligned; like Winamp, four digits become hundreds ("14H").
+fn kbps_label(kbps: u32) -> String {
+    if kbps > 999 {
+        format!("{:>2}H", (kbps / 100).min(99))
+    } else {
+        format!("{kbps:>3}")
+    }
+}
+
 pub fn show(
     ui: &mut Ui,
     wa: &mut WinampUi,
     snap: &PlaybackSnapshot,
     scale: u32,
+    stream_kbps: u32,
     actions: &mut Vec<UiAction>,
 ) {
     let ctx = ui.ctx().clone();
@@ -192,6 +202,16 @@ pub fn show(
         None => "Apple Music".to_string(),
     };
     marquee(&mut c, &title);
+
+    // ---- Bitrate and sample rate ----
+    if let Some(t) = &snap.current {
+        // Streams report no format: show the chosen quality at Apple's 44.1 kHz.
+        let format = if t.is_local() { t.audio_format } else { Some((stream_kbps, 44_100)) };
+        if let Some((kbps, hz)) = format {
+            c.text(&kbps_label(kbps), layout::KBPS.x, layout::KBPS.y);
+            c.text(&format!("{:>2}", (hz / 1000).min(99)), layout::KHZ.x, layout::KHZ.y);
+        }
+    }
 
     // ---- Lamps ----
     c.blit(sprites::MONO_OFF, layout::MONO.x, layout::MONO.y);
