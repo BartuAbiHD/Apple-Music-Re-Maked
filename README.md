@@ -33,4 +33,4 @@ Bu bağımsız bir hayran projesidir; Apple Inc. ile bağlantısı yoktur. "Appl
 
 ## Lisans
 
-[MIT](LICENSE)
+[AGPL-3.0](LICENSE)
