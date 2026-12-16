@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/) ilkelerine, sürümleme [
 
 ## [Yayımlanmamış]
 
+## [0.1.2]
+
+### Düzeltildi
+- Ekranda görünen şarkı ile çalan şarkının farklı olabilmesi (şarkı sonunda iki kez ileri geçme).
+- Favori Şarkılar listesi: yıldızlar dolu görünür, aynı şarkı bir kez listelenir, favoriden çıkarılan şarkı anında kaybolur, başlık Türkçeye çevrilir.
+
 ## [0.1.1]
 
 ### Eklendi
@@ -38,6 +44,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/) ilkelerine, sürümleme [
 - Favori yıldızı, anında çalma, kapak yükleme ve kaydırma performansı.
 - `Ctrl+M` mini oynatıcı pencere boyutu.
 
-[Yayımlanmamış]: https://github.com/BartuAbiHD/Apple-Music-Re-Maked/compare/v0.1.1...HEAD
+[Yayımlanmamış]: https://github.com/BartuAbiHD/Apple-Music-Re-Maked/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/BartuAbiHD/Apple-Music-Re-Maked/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BartuAbiHD/Apple-Music-Re-Maked/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BartuAbiHD/Apple-Music-Re-Maked/releases/tag/v0.1.0

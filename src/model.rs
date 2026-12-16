@@ -119,6 +119,38 @@ pub enum CollectionKind {
     LibraryPlaylist,
 }
 
+impl Track {
+    /// Whether both entries are the same song, even as separate library copies.
+    pub fn same_song(&self, other: &Track) -> bool {
+        self.id == other.id
+            || matches!((self.rating_target(), other.rating_target()), (Some(a), Some(b)) if a == b)
+    }
+}
+
+impl CollectionDetail {
+    /// Apple's own "Favorite Songs" library playlist.
+    pub fn is_favorite_songs(&self) -> bool {
+        self.kind == CollectionKind::LibraryPlaylist
+            && matches!(self.title.as_str(), "Favorite Songs" | "Favourite Songs" | "Favori Şarkılar")
+    }
+
+    /// Everything in Favorite Songs is a favorite: fills the stars, lists each song
+    /// once and drops the ones removed since (Apple's playlist lags behind).
+    pub fn tidy_favorites(&mut self, removed: &[Track]) {
+        if !self.is_favorite_songs() {
+            return;
+        }
+        let mut kept: Vec<Track> = Vec::with_capacity(self.tracks.len());
+        for mut track in std::mem::take(&mut self.tracks) {
+            if !removed.iter().chain(&kept).any(|other| other.same_song(&track)) {
+                track.is_favorite = true;
+                kept.push(track);
+            }
+        }
+        self.tracks = kept;
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CollectionDetail {
     pub id: String,
@@ -285,5 +317,43 @@ mod tests {
         assert_eq!(lyrics.active_line_index(500), None);
         assert_eq!(lyrics.active_line_index(1200), Some(0));
         assert_eq!(lyrics.active_line_index(4000), Some(1));
+    }
+    #[test]
+    fn favorite_songs_lists_each_favorite_once() {
+        let song = |id: &str, catalog: &str| Track {
+            id: id.into(),
+            title: id.into(),
+            artist: String::new(),
+            artist_id: None,
+            album: String::new(),
+            album_id: None,
+            track_number: None,
+            disc_number: None,
+            duration_ms: 0,
+            artwork_url: None,
+            explicit: false,
+            lossless: false,
+            dolby_atmos: false,
+            is_favorite: false,
+            source: TrackSource::AppleLibrary {
+                library_id: id.into(),
+                catalog_id: Some(catalog.into()),
+                preview_url: None,
+            },
+            audio_format: None,
+        };
+        let mut col = CollectionDetail {
+            id: "p".into(),
+            kind: CollectionKind::LibraryPlaylist,
+            title: "Favorite Songs".into(),
+            subtitle: String::new(),
+            description: None,
+            artwork_url: None,
+            release_info: None,
+            tracks: vec![song("a", "1"), song("b", "1"), song("c", "2")],
+        };
+        col.tidy_favorites(&[song("c", "2")]);
+        assert_eq!(col.tracks.len(), 1);
+        assert!(col.tracks[0].is_favorite);
     }
 }

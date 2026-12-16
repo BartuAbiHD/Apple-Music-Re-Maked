@@ -92,6 +92,8 @@ pub struct AppleMusicApp {
     update_banner_shown: bool,
     cache_bytes: u64,
     quitting: bool,
+    /// Songs unfavorited in this session.
+    unfavorited: Vec<Track>,
     /// Start a fresh instance once this one has shut down (tray "Restart").
     restart_on_exit: bool,
 }
@@ -169,6 +171,7 @@ impl AppleMusicApp {
             update_banner_shown: false,
             cache_bytes,
             quitting: false,
+            unfavorited: Vec::new(),
             restart_on_exit: false,
         };
 
@@ -713,6 +716,7 @@ impl AppleMusicApp {
                     match res {
                         Ok(mut col) => {
                             crate::blocklist::collection(&mut col);
+                            col.tidy_favorites(&self.unfavorited);
                             self.current_collection = Some(col);
                         }
                         Err(e) => self.banner_message = Some(format!("Yükleme hatası: {e}")),
@@ -875,6 +879,13 @@ impl AppleMusicApp {
                         let next_fav = !track.is_favorite;
                         // Optimistic: the star flips at once, and flips back on failure.
                         self.apply_favorite(&track.id, next_fav);
+                        self.unfavorited.retain(|t| !t.same_song(&track));
+                        if !next_fav {
+                            self.unfavorited.push(track.clone());
+                            if let Some(col) = &mut self.current_collection {
+                                col.tidy_favorites(&self.unfavorited);
+                            }
+                        }
                         let api = self.api.clone();
                         let creds = self.creds.clone();
                         let tx = self.event_tx.clone();

@@ -35,7 +35,7 @@ pub fn show_collection(
                 artwork_box(ui, rctx, col.artwork_url.as_deref(), Vec2::splat(190.0), 12.0, "♪");
                 ui.add_space(16.0);
                 ui.vertical(|ui| {
-                    ui.label(RichText::new(&col.title).size(26.0).strong());
+                    ui.label(RichText::new(crate::i18n::dynamic(&col.title)).size(26.0).strong());
                     if !col.subtitle.is_empty() {
                         ui.label(RichText::new(&col.subtitle).size(16.0).color(palette.accent));
                     }

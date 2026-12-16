@@ -98,6 +98,11 @@
   }
 
   let stationMode = false;
+  // A finished song reports both "ended" and "completed"; only the first counts.
+  let endedSent = false;
+  // `setQueue` is slow: plays run one at a time and only the newest one starts.
+  let playSeq = 0;
+  let playChain = Promise.resolve();
 
   function getMusicKit() {
     if (!window.MusicKit) return null;
@@ -108,7 +113,7 @@
         try {
           window.MusicKit.configure({
             developerToken: pendingConfig.developer_token,
-            app: { name: "Apple Music Re-Maked", build: "0.1.1" },
+            app: { name: "Apple Music Re-Maked", build: "0.1.2" },
           });
           return window.MusicKit.getInstance();
         } catch (e) {
@@ -148,7 +153,10 @@
     try {
       mk.addEventListener("playbackStateDidChange", function (ev) {
         pushState(mk);
-        if (ev && (ev.state === 5 || ev.state === 10)) {
+        if (ev && ev.state === 2) {
+          endedSent = false;
+        } else if (ev && (ev.state === 5 || ev.state === 10) && !endedSent) {
+          endedSent = true;
           emit({ type: "ended" });
         }
       });
@@ -221,13 +229,21 @@
           const opts = cmd.is_library
             ? { librarySong: cmd.song_id, startPlaying: true }
             : { song: cmd.song_id, startPlaying: true };
-          await mk.setQueue(opts);
-          if (!mk.isPlaying) {
-            await mk.play();
-          }
-          if (cmd.start_ms && cmd.start_ms > 0) {
-            await mk.seekToTime(cmd.start_ms / 1000.0);
-          }
+          const seq = ++playSeq;
+          playChain = playChain
+            .catch(function () {})
+            .then(async function () {
+              if (seq !== playSeq) return;
+              await mk.setQueue(opts);
+              if (seq !== playSeq) return;
+              if (!mk.isPlaying) {
+                await mk.play();
+              }
+              if (cmd.start_ms && cmd.start_ms > 0) {
+                await mk.seekToTime(cmd.start_ms / 1000.0);
+              }
+            });
+          await playChain;
           pushState(mk);
           break;
         }
@@ -235,6 +251,7 @@
           if (!mk) return;
           attachMusicKitEvents(mk);
           stationMode = true;
+          playSeq++;
           await mk.setQueue({ station: cmd.station_id, startPlaying: true });
           if (!mk.isPlaying) {
             await mk.play();
